@@ -38,7 +38,7 @@
           :hair-state="gameStore.currentHairState"
           :selected-tool="gameStore.selectedTool"
           :current-step="gameStore.currentStep"
-          :can-complete="gameStore.canCompleteCurrentStep()"
+          :can-complete="gameStore.canCompleteCurrentStep"
           @perform-action="handlePerformAction"
         />
       </div>

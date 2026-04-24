@@ -51,6 +51,11 @@ export const useGameStore = defineStore('game', () => {
     return currentOrder.value ? currentOrder.value.timeLimit - timeRemaining.value : 0
   })
 
+  const canCompleteCurrentStep = computed(() => {
+    if (!currentStep.value) return false
+    return selectedTool.value === currentStep.value.requiredTool
+  })
+
   function resetGame() {
     currentLevel.value = 1
     totalScore.value = 0
@@ -119,12 +124,14 @@ export const useGameStore = defineStore('game', () => {
     const allCompleted = currentCustomer.value.order.steps.every(step => step.completed)
     
     if (allCompleted) {
+      selectedTool.value = 'none'
       setTimeout(() => {
         finishCurrentCustomer()
       }, 500)
     } else {
       if (currentStepIndex.value < currentCustomer.value.order.steps.length - 1) {
         currentStepIndex.value++
+        selectedTool.value = 'none'
       }
     }
     
@@ -213,11 +220,6 @@ export const useGameStore = defineStore('game', () => {
     
     const step = currentCustomer.value.order.steps.find(s => s.type === stepType)
     return step?.completed || false
-  }
-
-  function canCompleteCurrentStep(): boolean {
-    if (!currentStep.value) return false
-    return selectedTool.value === currentStep.value.requiredTool
   }
 
   function pauseGame() {
