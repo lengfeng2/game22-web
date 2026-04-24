@@ -62,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useGameStore } from '@/stores/gameStore'
 import CustomerInfo from '@/components/CustomerInfo.vue'
 import StepsProgress from '@/components/StepsProgress.vue'
@@ -76,6 +76,13 @@ const timerInterval = ref<number | null>(null)
 const emit = defineEmits<{
   (e: 'game-over'): void
 }>()
+
+watch(() => gameStore.isLevelCompleted, (completed) => {
+  if (completed) {
+    stopTimer()
+    emit('game-over')
+  }
+})
 
 const formatTime = (seconds: number): string => {
   const mins = Math.floor(seconds / 60)
@@ -93,25 +100,7 @@ const togglePause = () => {
 
 const handlePerformAction = () => {
   if (!gameStore.currentStep) return
-  
-  const success = gameStore.performAction(gameStore.currentStep.type)
-  
-  if (success) {
-    checkAllStepsCompleted()
-  }
-}
-
-const checkAllStepsCompleted = () => {
-  if (!gameStore.currentCustomer) return
-  
-  const allCompleted = gameStore.currentCustomer.order.steps.every(step => step.completed)
-  if (allCompleted) {
-    gameStore.finishCurrentCustomer()
-    
-    if (gameStore.currentCustomerIndex >= gameStore.customers.length) {
-      emit('game-over')
-    }
-  }
+  gameStore.performAction(gameStore.currentStep.type)
 }
 
 const handleQuit = () => {

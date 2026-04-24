@@ -13,6 +13,7 @@ export const useGameStore = defineStore('game', () => {
   const isPaused = ref(false)
   const completedLevels = ref(0)
   const customersServed = ref(0)
+  const isLevelCompleted = ref(false)
   
   const currentCustomer = ref<Customer | null>(null)
   const currentStepIndex = ref(0)
@@ -60,6 +61,7 @@ export const useGameStore = defineStore('game', () => {
     isPaused.value = false
     completedLevels.value = 0
     customersServed.value = 0
+    isLevelCompleted.value = false
     currentCustomer.value = null
     currentStepIndex.value = 0
     selectedTool.value = 'none'
@@ -72,6 +74,7 @@ export const useGameStore = defineStore('game', () => {
     const levelConfig = getLevelConfig(currentLevel.value)
     customers.value = []
     currentCustomerIndex.value = 0
+    isLevelCompleted.value = false
     
     for (let i = 0; i < levelConfig.customerCount; i++) {
       const order = generateOrder(currentLevel.value)
@@ -113,8 +116,16 @@ export const useGameStore = defineStore('game', () => {
     
     applyHairChange(stepType)
     
-    if (currentStepIndex.value < currentCustomer.value.order.steps.length - 1) {
-      currentStepIndex.value++
+    const allCompleted = currentCustomer.value.order.steps.every(step => step.completed)
+    
+    if (allCompleted) {
+      setTimeout(() => {
+        finishCurrentCustomer()
+      }, 500)
+    } else {
+      if (currentStepIndex.value < currentCustomer.value.order.steps.length - 1) {
+        currentStepIndex.value++
+      }
     }
     
     return true
@@ -192,6 +203,7 @@ export const useGameStore = defineStore('game', () => {
 
   function finishLevel() {
     isPlaying.value = false
+    isLevelCompleted.value = true
     completedLevels.value++
     currentLevel.value++
   }
@@ -224,6 +236,7 @@ export const useGameStore = defineStore('game', () => {
     timeRemaining,
     isPlaying,
     isPaused,
+    isLevelCompleted,
     completedLevels,
     customersServed,
     currentCustomer,
